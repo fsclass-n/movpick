@@ -1,258 +1,201 @@
 <div align="center">
 
-# 🎬 movpick
+<sub>NOW SHOWING &nbsp; / &nbsp; RPA × SEAT INTELLIGENCE × REALTIME</sub>
 
-### 명당 자리가 비는 순간, 가장 먼저
-멀티플렉스 3사(CGV · 메가박스 · 롯데시네마) 상영 시간표·잔여석을 **30분마다 자동 수집**하고,<br />
-좌석을 **명당 점수**로 평가해 감시 중인 자리에 **취소표가 생기면 WebSocket으로 즉시 알려주는** 서비스
+# 🎬 MOVPICK
 
-<br />
+### 매진된 명당, 다시 비는 순간을 놓치지 않도록.
 
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Playwright](https://img.shields.io/badge/Playwright-1.52-2EAD33?style=flat-square&logo=playwright&logoColor=white)](https://playwright.dev/python/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TiDB](https://img.shields.io/badge/TiDB_Cloud-MySQL_compatible-E30C34?style=flat-square&logo=tidb&logoColor=white)](https://www.pingcap.com/tidb-cloud/)
-[![Docker](https://img.shields.io/badge/Docker-Chromium_bundled-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
-<br />
-[![CI](https://img.shields.io/github/actions/workflow/status/fsclass-n/movpick/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/fsclass-n/movpick/actions/workflows/ci.yml)
-[![pytest](https://img.shields.io/badge/pytest-25_passed-0A9EDC?style=flat-square&logo=pytest&logoColor=white)](backend/tests)
-[![License](https://img.shields.io/github/license/fsclass-n/movpick?style=flat-square&color=blue)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/fsclass-n/movpick?style=flat-square)](https://github.com/fsclass-n/movpick/issues)
-[![Repo size](https://img.shields.io/github/repo-size/fsclass-n/movpick?style=flat-square)](https://github.com/fsclass-n/movpick)
-[![Last commit](https://img.shields.io/github/last-commit/fsclass-n/movpick?style=flat-square)](https://github.com/fsclass-n/movpick/commits/main)
+CGV · 메가박스 · 롯데시네마의 상영 시간표를 모으고,<br />
+좌석의 위치를 점수화해 **명당 추천부터 취소표 알림까지** 연결하는 영화 예매 보조 서비스
 
 <br />
 
-<a href="https://fsclass-n.github.io/movpick/"><img src="https://img.shields.io/badge/▶_10분_발표·시연_영상_보기-FF3D57?style=for-the-badge" alt="10분 발표·시연 영상" /></a>
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-15202B?style=flat-square&logo=python&logoColor=F5C518)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-15202B?style=flat-square&logo=fastapi&logoColor=34D399)](https://fastapi.tiangolo.com/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.52-15202B?style=flat-square&logo=playwright&logoColor=F5C518)](https://playwright.dev/python/)
+[![React 19](https://img.shields.io/badge/React-19-15202B?style=flat-square&logo=react&logoColor=60A5FA)](https://react.dev/)
+[![TiDB Cloud](https://img.shields.io/badge/TiDB-Cloud-15202B?style=flat-square&logo=tidb&logoColor=FF3D57)](https://www.pingcap.com/tidb-cloud/)
+<br />
+[![CI](https://img.shields.io/github/actions/workflow/status/fsclass-n/movpick/ci.yml?branch=main&label=CI&style=flat-square&color=34D399)](https://github.com/fsclass-n/movpick/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/fsclass-n/movpick?style=flat-square&color=F5C518)](LICENSE)
+[![Open issues](https://img.shields.io/github/issues/fsclass-n/movpick?style=flat-square&color=FF3D57)](https://github.com/fsclass-n/movpick/issues)
+[![Repo size](https://img.shields.io/github/repo-size/fsclass-n/movpick?style=flat-square&color=60A5FA)](https://github.com/fsclass-n/movpick)
+
+<br />
+
+[![WATCH THE FILM](https://img.shields.io/badge/▶_10분_발표·시연_영상-FF3D57?style=for-the-badge)](https://fsclass-n.github.io/movpick/)
+&nbsp;
+[![ENTER THE CINEMA](https://img.shields.io/badge/상영관_입장-movpick.onrender.com-1B1B29?style=for-the-badge)](https://movpick.onrender.com/)
 
 <br /><br />
 
-<img src="assets/screens/seat.jpg" width="49%" alt="좌석 맵 · 명당 하이라이트" /> <img src="assets/screens/popup.jpg" width="49%" alt="실시간 취소표 알림" />
+<sub>━━━━━━━━━━━━━━━  🎟️  ADMIT ONE  ·  SEOUL / GYEONGGI / INCHEON  ━━━━━━━━━━━━━━━</sub>
 
 </div>
 
 ---
 
-## 📌 Overview
+## 01 / THE PREMISE — 왜 만들었나요?
 
-| | |
-|---|---|
-| **문제** | 명당 자리는 매진 후 **취소표**로 풀리지만 언제 풀릴지 알 수 없어, 3사 앱을 반복 새로고침해야 합니다. 또한 목록은 잔여석 **숫자**만 보여 줄 뿐 *어느 자리*가 비었는지는 알려 주지 않습니다. |
-| **해결** | 수집은 RPA가, 감시는 서버가 맡고 사용자는 *"내 명당 자리가 비었다"* 는 알림만 받습니다. |
-| **범위** | 서울 · 경기 · 인천 **18개 극장**(3사 × 6) · 오늘부터 **7일**(달력 선택) · 수집 30분 주기 · 좌석 감시 20초 주기 |
-| **검증** | pytest **25개** · CI(테스트 → 프런트 빌드 → Docker 이미지 기동 점검) · 좌석 비움 → 팝업 E2E 약 **4.7초**(시뮬레이션 환경 실측) |
-| **권한** | 일반 회원 / **읽기 전용** 테스트 관리자 / `.env` 실제 관리자 — 쓰기 API는 서버가 **403**으로 강제 |
+> **“잔여석은 12석. 그런데 내가 원하는 명당은 비었을까?”**
 
-> **체험 계정** — 로그인 화면의 원클릭 버튼으로 바로 진입할 수 있습니다.
-> 일반 회원 `user@movpick.app` / `Movpick!2026` · 시스템 관리자(읽기 전용) `admin@movpick.app`
+기존 영화 예매 화면은 상영관의 남은 좌석 *수*는 보여 주지만, 여러 극장을 오가며 원하는 좌석을 찾고 취소표를 기다리는 일은 사용자 몫입니다. movpick은 **수집 → 추천 → 감시 → 알림**을 하나의 관람 동선으로 묶었습니다.
 
-## ✨ Key Features
+| 상영 안내 | movpick의 답 |
+|:---|:---|
+| **어디서?** | 3사 18개 수집 대상 극장의 시간표를 날짜·지역(서울/경기/인천)·체인별로 탐색 |
+| **어느 자리?** | 스크린과 좌석의 상대 위치를 점수화하고 비어 있는 명당 중 최대 4석을 추천 |
+| **언제?** | 명당 전체 또는 지정 좌석을 감시하고, 새로 빈 자리만 사용자별로 알림 |
 
-| 기능 | 설명 | 구현 포인트 |
-|---|---|---|
-| **상영 시간표 동기화** | 3사 · 서울/경기/인천 · 달력으로 날짜 선택 · 체인/지역/검색 필터 | 체인별 어댑터, HTTP 우선 → Playwright 폴백, 체인·일자 단위 실패 격리 |
-| **명당 자리 추천** | 좌석 맵에 명당 하이라이트 · 히트맵 · 추천 4석 | NumPy 거리 함수 점수, 상위 18%, 잔여석 수 기반 배치 재구성 |
-| **실시간 취소표 알림** | 명당/선택 좌석 감시 → 팝업 · 토스트 · OS 알림 | 좌석 집합 diff → 사용자별 WebSocket, Telegram/Discord/Email 웹훅 |
-| **인증 · 보안** | 이메일 가입, Google/Naver/Kakao OAuth, 원클릭 체험 로그인 | JWT · bcrypt · OAuth state JWT 서명 · 복귀 Origin 화이트리스트 |
-| **관리자 백오피스** | 크롤러 주기/실행/로그, 수집 진단, Plotly 리포트, 회원 권한 변경 | 서버 측 RBAC, 권한 변경을 WebSocket으로 대상 화면에 즉시 반영 |
+> [!IMPORTANT]
+> 영화관 API는 **잔여석 수**만 제공합니다. movpick의 좌석별 점유 상태와 명당 히트맵은 실제 좌석 배치가 아닌 **추정 모델**입니다. 기본 설정의 크롤링 사이 취소표 이벤트도 시뮬레이션이며, 실제 특정 좌석의 취소를 보장하지 않습니다.
 
 ---
 
-## 🏗 Architecture & Data Pipeline
+## 02 / ON SCREEN — 서비스 장면
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/screens/home.jpg" alt="영화와 극장별 상영 시간표 화면" width="100%" /><br />
+      <strong>SCENE 01 · 상영작 탐색</strong><br />
+      날짜 달력, 서울·경기·인천 및 영화관 체인 필터로 회차와 잔여석을 확인합니다.
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/screens/seat.jpg" alt="명당 하이라이트가 표시된 좌석 지도" width="100%" /><br />
+      <strong>SCENE 02 · 명당 찾기</strong><br />
+      좌석 히트맵과 추천 좌석을 보고 명당 전체 또는 원하는 좌석을 감시합니다.
+    </td>
+  </tr>
+</table>
+
+<sub>화면 이미지는 기능 확장 전 촬영본으로, 현재 서비스에는 날짜 달력과 지역 필터가 추가되었습니다.</sub>
+
+<p align="center"><img src="assets/screens/popup.jpg" alt="새로 빈 좌석을 알려주는 팝업 화면" width="76%" /><br /><sub>SCENE 03 · 새로 빈 좌석을 감지하면 해당 사용자에게 WebSocket 알림</sub></p>
+
+**관람 동선** &nbsp; `날짜/지역 선택` → `영화·회차 확인` → `좌석 점수 확인` → `감시 등록` → `새 빈자리 알림`
+
+---
+
+## 03 / PROJECTION ROOM — Architecture & Data Pipeline
 
 ```mermaid
 flowchart LR
-    subgraph Client["Client · React 19 + Vite + Tailwind v4"]
-        UI["상영작 · 좌석 맵 · 감시 · 관리자"]
-    end
-
-    subgraph API["FastAPI · Docker · single worker"]
-        direction TB
-        SCH["Crawler loop<br/>asyncio · 30분"]
-        MON["Seat monitor<br/>20초 · diff"]
-        REST["REST API<br/>JWT · RBAC"]
-        WS["WebSocket hub<br/>사용자별 푸시"]
-        ING["Ingest API<br/>X-RPA-Token"]
-    end
-
-    subgraph RPA["RPA adapters"]
-        MB["Megabox · Lotte<br/>JSON via Requests"]
-        CGV["CGV<br/>XHR 헤더 HTTP → Playwright"]
-    end
-
-    KR["국내 원격 수집기<br/>rpa.runner --push"]
-    DB[("TiDB Cloud<br/>MySQL 호환 · TLS")]
-    HOOK["Telegram · Discord · Email"]
-
-    SCH -->|asyncio.to_thread| RPA
-    RPA -->|"중복 제거 · upsert"| DB
-    KR -->|"국외 IP 차단 체인"| ING --> DB
-    MON -->|"좌석 변동 · 신규 빈 좌석"| DB
-    MON --> WS
-    MON --> HOOK
-    UI <-->|HTTPS| REST <--> DB
-    WS -->|"WSS seat_alert"| UI
+    A["30분 주기 수집 루프<br/>오늘부터 기본 7일"] --> B["3사 RPA 어댑터<br/>Requests / Playwright"]
+    K["국내 원격 수집기<br/>국외 IP 차단 대응"] --> I["토큰 인증 Ingest API"]
+    B --> C["정제 · 중복 제거<br/>체인별 실패 격리"]
+    I --> C
+    C --> D[("TiDB Cloud<br/>상영 회차 · 감시 · 로그")]
+    D --> E["좌석 배치 추정<br/>NumPy 명당 점수"]
+    E --> F["20초 주기 감시<br/>신규 빈 좌석 diff"]
+    F --> G["사용자별 WebSocket<br/>Telegram · Discord · Email"]
+    D --> H["FastAPI REST"]
+    H --> J["React 상영관 UI"]
+    G --> J
 ```
+
+| 릴 | 핵심 구현 | 설계 의도 |
+|:---|:---|:---|
+| **01 · 수집** | 체인별 어댑터가 동기식 Requests/Playwright로 상영 정보를 조회합니다. 백그라운드 루프는 `asyncio.to_thread`로 호출합니다. | 외부 I/O가 API 이벤트 루프와 WebSocket을 막지 않도록 분리 |
+| **02 · 적재** | `(chain, external_id)` 유일 제약 + 적재 전 ID 중복 제거 + 기존 회차 갱신 | 재실행에 안전한 적재. 수집 실패 시 기존 실데이터를 모의 데이터로 덮지 않음 |
+| **03 · 추천** | 잔여석 *수*를 바탕으로 좌석 상태를 추정하고 NumPy로 위치 점수 산출 | 스크린 기준 약 62% 깊이와 중앙 열을 선호; 상위 약 18%를 명당으로 분류 |
+| **04 · 감시** | 감시 좌석과 현재 빈 좌석의 교집합에서 이미 알린 좌석을 제외 | 사용자별 중복 알림 방지; WebSocket과 설정된 외부 채널로 전달 |
+
+API 내 수집·감시 루프는 **단일 워커**를 전제로 합니다. 운영은 TiDB Cloud(TLS), DB 설정이 없는 로컬은 SQLite를 사용합니다.
+
+---
+
+## 04 / BEHIND THE SCENES — 기술적 난관
+
+### TAKE 01 · CGV 차단: 브라우저를 더 쓰는 대신 덜 쓰기
+
+일반 HTTP 호출이 차단되는 CGV는 브라우저와 같은 XHR 헤더(`Referer`, `Origin`, `Sec-Fetch-*`)로 **HTTP를 먼저 시도**하고, 실패할 때만 Playwright Chromium으로 폴백합니다. 폴백에서는 예매 페이지를 한 번 연 뒤 브라우저 컨텍스트에서 여러 극장 URL을 `Promise.all`로 조회합니다. 동기 수집은 `asyncio.to_thread`로 넘겨 API 응답성을 유지합니다.
+
+배포 환경에서 **국외 IP 자체가 차단**될 때는 헤더/브라우저만으로 해결되지 않습니다. 국내 수집기가 실데이터를 모아 `X-RPA-Token` 인증을 거친 `/api/rpa/ingest`로 보내도록 수집 위치와 API 서버를 분리했습니다. → [CGV 어댑터](rpa/adapters/cgv.py) · [원격 수집기](rpa/runner.py)
+
+### TAKE 02 · 30분 동기화: “다시 받아도 같은 데이터”
+
+수집 응답의 중복 회차는 `external_id`로 먼저 제거하고, DB에서는 `(chain, external_id)` 제약 아래 갱신합니다. 수집은 체인·일자 단위로 순차 처리해 한 번의 실패가 나머지 회차의 수집을 멈추지 않도록 했습니다. 기존 **실데이터가 있는 날** 수집이 실패하면 모의 데이터로 덮지 않고, 오래된 데이터는 TTL 기준으로 갱신 지연을 표시합니다. 새 실데이터가 도착하면 같은 날의 모의 회차를 정리합니다. → [동기화 정책](backend/app/services/crawler.py)
+
+### TAKE 03 · 좌석 정보가 없는데 어떻게 명당을 추천하나요?
 
 ```text
- 수집                      정제                         저장                          추천                         알림
-┌──────────────┐   ┌─────────────────────┐   ┌──────────────────────────┐   ┌────────────────────┐   ┌─────────────────────────┐
-│ Scheduler    │   │ BS4 텍스트 정제      │   │ upsert                   │   │ 잔여석 수 → 배치    │   │ Monitor (20s)           │
-│ 30분 · N일   │──▶│ external_id 중복 제거│──▶│ UNIQUE(chain,external_id)│──▶│ 재구성(reconcile)   │──▶│ 새로 빈 좌석            │
-│ 3사 18개 극장│   │ 실데이터/모의 분리   │   │ crawl_logs 이력          │   │ NumPy 명당 상위 18% │   │  ∩ 감시 대상            │
-│ HTTP→Browser │   │ 로컬(KST) 시각 기록  │   │ 실데이터 보호 정책       │   │ 추천 좌석 Top 4     │   │  − 이미 알린 좌석       │
-└──────────────┘   └─────────────────────┘   └──────────────────────────┘   └────────────────────┘   │ → WebSocket · 웹훅      │
-                                                                                                      └─────────────────────────┘
+기준점  = ((행 수 - 1) × 0.62, (열 수 - 1) ÷ 2)
+좌석 점수 = clip(1 - (1.6 × 행 거리 + 1.4 × 열 거리) ^ 1.2, 0, 1)
+명당    = 점수 상위 약 18%  →  현재 비어 있는 명당 중 점수 상위 4석
 ```
 
-| 설계 결정 | 이유 | 트레이드오프 |
-|---|---|---|
-| 수집·감시를 API 프로세스 안의 **asyncio 백그라운드 루프**로 | 별도 워커·큐 없이 무료 티어에서 운영, 배포 단위 단순화 | 워커 1개로 제한 → 확장 시 Redis Pub/Sub 등으로 분리 필요 |
-| 동기 크롤러를 `asyncio.to_thread`로 실행 | Requests/Playwright sync API가 이벤트 루프(WebSocket)를 막지 않음 | 체인·일자를 순차 수집(동시성 대신 단순성) |
-| 프런트(정적) / API(Docker) / DB(TiDB) **분리 배포** | 장애·배포 영향 격리 | CORS · OAuth 복귀 Origin 화이트리스트 관리 필요 |
-| 수집 위치와 수신 서버 분리 (`/api/rpa/ingest`) | 국외 IP를 차단하는 사이트를 국내 수집기로 우회 | 수집기 운영 환경이 별도로 필요 |
-| 지역을 DB 컬럼이 아닌 **극장명 키워드**(`rpa/regions.py`)로 판별 | 스키마 변경·마이그레이션 없이 기존/원격 수집 데이터에 즉시 적용 | 신규 극장 추가 시 키워드 점검 필요 |
+영화관의 **잔여석 수**만 실제 수집 값입니다. 좌석별 점유는 점수 가중 샘플링으로 구성하고 재수집 시 `reconcile`로 변경분만 보정합니다. 프런트는 점수 히트맵으로 *추천 이유*를 보여 주고, 추정 배치임을 명시합니다. 모니터는 `현재 빈 대상 좌석 − 직전 알림 좌석`을 계산해 알림 중복을 막습니다. → [좌석 모델](rpa/seatmap.py) · [감시 루프](backend/app/services/monitor.py)
 
 ---
 
-## 🧩 Key Technical Challenges & Solutions
+## 05 / CREDITS — 기술 스택과 코드 지도
 
-### 1. WAF 차단 대응과 Playwright 비용 최소화
-
-| 단계 | 관찰 | 조치 |
-|---|---|---|
-| ① | CGV 스케줄 API에 일반 `curl` → **403** | Playwright로 예매 페이지를 연 뒤 **브라우저 컨텍스트 안에서 `fetch`** → 성공 |
-| ② | 원인 분리: `Referer` · `Origin` · `Sec-Fetch-*`를 갖춘 요청은 **브라우저 없이도 200** | **HTTP 우선 → 실패 시에만 Playwright 폴백** 2단계 어댑터로 변경 → 평소엔 Chromium을 띄우지 않음 |
-| ③ | Render 배포 후 두 방식 모두 **403** | Cloudflare `cf-ray` 접속 거점 비교: 국내 **ICN 통과 / 미국 PDX 차단** → 헤더가 아닌 **국외 IP 차단**으로 결론 |
-| ④ | 서버 직접 수집 불가 | 국내 원격 수집기 → **토큰 인증 수신 API**(`secrets.compare_digest`) 구조로 전환, 관리자 **수집 진단**(저장 없는 실접속 테스트), 국내 VM 설치 스크립트 |
-
-- **브라우저 사용 최소화가 핵심 최적화**: 브라우저는 폴백일 때만 실행하고, `headless` 모드(`RPA_HEADLESS`) + `--no-sandbox --disable-dev-shm-usage`로 컨테이너에서 기동합니다. 한 번 연 페이지에서 **여러 극장 URL을 `Promise.all`로 한꺼번에 `fetch`** 해 브라우저 기동 횟수를 1회로 제한합니다.
-- Chromium은 **빌드 타임**에 이미지에 설치(`playwright install --with-deps chromium`)하고, 국내 수집기 전용 이미지는 `INSTALL_BROWSER=false` 경량 빌드(국내 IP에서는 HTTP만으로 충분)로 분리했습니다.
-- `python:3.11-slim`이 Debian 13으로 바뀌어 Playwright 의존성 설치가 깨진 문제 → `slim-bookworm`으로 고정했습니다.
-
-### 2. 30분 주기 동기화 · 중복 처리 · 정합성
-
-- **멱등 적재**: `(chain, external_id)` UNIQUE + upsert. 롯데시네마 응답의 **중복 회차**가 UNIQUE 위반으로 루프를 멈춘 사례 → 적재 전 `external_id` 기준 중복 제거 + **체인·일자 단위 실패 격리**(한 곳이 실패해도 나머지는 계속).
-- **실데이터 보호 정책**: 수집이 실패해도 해당 일자 실데이터가 있으면 **모의 데이터로 덮지 않습니다**(TTL 180분 초과 시 '갱신 지연'으로 표시). 실데이터가 도착하면 같은 일자의 모의 회차를 정리해 **혼재를 방지**합니다.
-- **좌석 배치 보정**: 재수집 시 잔여석 수에 맞춰 기존 배치를 **최소 변경**(`reconcile`)해 감시 중인 좌석 상태가 불필요하게 흔들리지 않습니다.
-- **시간대**: DB `now()` 기본값(UTC)과 상영 시각(KST)이 9시간 어긋난 문제 → 앱 측 로컬 시각 기록 + 컨테이너 `TZ=Asia/Seoul`.
-- **수집 범위 정합성**: 달력 선택 범위(7일)와 수집 일수가 어긋나면 빈 날짜가 노출되므로, 수집 일수를 `CRAWL_DAYS`(기본 7)로 설정화해 맞췄습니다.
-- **관측성**: `crawl_logs`(성공/실패 · 출처 real/mock · 건수 · 소요 ms · 트리거) + Plotly 리포트, `/health`가 배포 커밋 해시를 반환합니다.
-
-### 3. 명당 추천 · 추천 이유 산출 로직
-
-```python
-# rpa/seatmap.py — 스크린 기준 약 62% 깊이 · 중앙 열에 가까울수록 높은 점수
-r0, c0 = (rows - 1) * 0.62, (cols - 1) / 2
-dr, dc = abs(r - r0) / (rows - 1), abs(c - c0) / (cols - 1)
-score  = clip(1 - (1.6 * dr + 1.4 * dc) ** 1.2, 0, 1)      # 명당 = 상위 18% (np.quantile)
-```
-
-- **배치 재구성**: 영화관은 잔여석 *수*만 공개합니다 → 총 좌석 수에 맞춰 배치를 만들고(뒷줄 양끝 제거로 정원 보정), 점유 좌석은 `(0.35 + score)³` 가중 샘플링으로 *명당부터 팔리는* 분포를 재현합니다. **추정값임을 UI에 명시**합니다.
-- **추천 이유의 시각화**: 현재 비어 있는 명당 중 점수 상위 4석을 추천하고, 점수 히트맵으로 "왜 이 자리인지"를 보여 줍니다.
-- **인기 순위 왜곡 방지**: 예매율만 쓰면 회차 1개짜리 영화가 1위로 튀므로 **판매 좌석 수 합계**(pandas) 기준 + 실데이터 우선으로 집계합니다.
-- **알림 대상 산출**: `현재 빈 좌석 ∩ 감시 대상(명당 전체 | 선택 좌석) − last_notified_seats` → **새로 빈 좌석만** 전송해 중복 알림을 막습니다.
-- **지역 · 날짜 필터**: 서울/경기/인천은 극장명 키워드 → SQL `LIKE` 조건으로 필터링(`김포공항`처럼 키워드가 겹치는 서울 극장은 예외 처리), 날짜는 달력(`input[type=date]`)으로 선택합니다.
-
-### 4. 운영 환경 이슈
-
-| 증상 | 원인 | 해결 |
-|---|---|---|
-| Google 로그인 `redirect_uri_mismatch` | 운영 `BACKEND_URL`이 localhost로 남음 | 프록시 헤더를 반영한 **요청 기준 콜백 URL** 생성(명시적 공개 URL은 우선) |
-| 소셜 로그인 후 404 | 정적 호스팅에 SPA 리라이트 부재 | 결과를 루트(`/#oauth_token=`)로 받아 호스팅 설정과 무관하게 동작 |
-| 체험 관리자 계정 공개 위험 | 비밀번호가 화면에 노출되는 데모 계정 | **읽기 전용** — 쓰기 API는 서버가 403, 실제 관리자는 `.env`로만 생성(강등 불가) |
-
----
-
-## 🛠 Tech Stack
-
-| 영역 | 기술 | 선택 이유 |
-|---|---|---|
-| **Backend** | Python 3.11 · FastAPI · SQLAlchemy 2 · Pydantic · PyJWT · bcrypt · httpx | async + WebSocket 기본 지원, 입력 검증, Swagger 자동 문서 |
-| **Frontend** | React 19 · Vite 6 · Tailwind CSS v4 · React Router 7 · FontAwesome | 좌석 맵·실시간 상태의 컴포넌트화, WebSocket 지수 백오프 재연결 |
-| **RPA / Data** | Playwright(Chromium) · Requests · BeautifulSoup4 · NumPy · pandas · Plotly | HTTP 우선, WAF 시 실제 브라우저 · 좌석 점수 벡터 연산 · 집계 · 리포트 |
-| **Database** | TiDB Cloud(MySQL 호환, TLS) · 로컬/테스트는 SQLite | 운영과 동일한 SQL 호환, 환경변수 하나로 SQLite 폴백 |
-| **Realtime** | WebSocket(사용자별 채널) · Telegram · Discord · SMTP | 브라우저 팝업 + 외부 채널 동시 알림 |
-| **Infra / CI** | Docker · Docker Compose · Render · Netlify · GitHub Actions · GitHub Pages | 빌드 타임 Chromium, 프런트/백 독립 배포, CI 품질 게이트 |
-
----
-
-## 🔌 API Architecture
-
-| 그룹 | 엔드포인트 | 설명 |
-|---|---|---|
-| Auth | `POST /api/auth/signup` · `/login` · `/demo/{user\|admin}` · `GET /me` · `/providers` | 이메일·체험 로그인, JWT 발급 |
-| OAuth | `GET /api/auth/oauth/{google\|naver\|kakao}/login` · `/callback` | state JWT 서명, Origin 화이트리스트 복귀 |
-| Showtimes | `GET /api/showtimes?date=&chain=&region=&q=` · `/{id}` · `/{id}/seats` · `GET /api/movies` · `/api/chains` · `/api/regions` | 시간표 · 좌석 배치 · 명당 · 추천 좌석 |
-| Stats | `GET /api/stats/booking-rates` | 판매 좌석 기준 인기 순위 · 체인별 예매율 |
-| Watches | `GET·POST /api/watches` · `PATCH·DELETE /api/watches/{id}` · `GET /api/watches/channels` | 명당/선택 좌석 감시, 알림 채널 |
-| Admin | `/api/admin/users` · `/users/{id}/role` · `/crawler` · `/crawler/run` · `/crawler/probe` · `/crawler/logs` · `/summary` | RBAC — 쓰기는 읽기 전용 계정에 403 |
-| RPA Ingest | `POST /api/rpa/ingest` · `GET /api/rpa/ping` | 원격 수집기 데이터 수신(`X-RPA-Token`) |
-| Realtime · Ops | `WS /ws?token=` · `GET /health` | `seat_alert` · `seat_update` · `role_changed` · 배포 커밋 확인 |
-
-전체 명세: **[movpick-api.onrender.com/docs](https://movpick-api.onrender.com/docs)** (Swagger)
-
----
-
-## 📂 Directory Structure
+| 파트 | 기술 | 담당 장면 |
+|:---|:---|:---|
+| **Backend** | Python 3.11 · FastAPI · SQLAlchemy · Pydantic · JWT/bcrypt | 인증·RBAC, REST/WebSocket, 백그라운드 수집/감시 |
+| **Frontend** | React 19 · Vite 6 · Tailwind CSS v4 · React Router | 상영작 필터, 좌석 맵/히트맵, 실시간 알림, 관리자 화면 |
+| **RPA / Data** | Requests · Playwright · BeautifulSoup · NumPy · pandas · Plotly | 극장별 수집, 텍스트 정제, 명당 점수, 통계/운영 리포트 |
+| **Database** | TiDB Cloud(MySQL 호환/TLS) · SQLite(로컬·테스트) | 상영 회차, 사용자 감시, 수집 로그 |
+| **Infra** | Docker · Render · Netlify · GitHub Actions | Chromium 포함 API 이미지, 정적 프런트, 테스트/빌드/기동 점검 |
 
 ```text
 movpick/
-├── backend/
-│   ├── app/
-│   │   ├── main.py            # FastAPI 앱 · lifespan(DB 초기화, 크롤러/모니터 루프) · /ws · /health
-│   │   ├── config.py · db.py  # 단일 .env 설정 · TiDB(TLS) / SQLite 폴백
-│   │   ├── models.py          # User · Showtime(region 프로퍼티) · SeatWatch · CrawlLog
-│   │   ├── schemas.py         # Pydantic 입출력 스키마
-│   │   ├── security.py        # JWT · bcrypt · 비밀번호 규칙 · require_admin(_write)
-│   │   ├── routers/           # auth · showtimes · watches · admin · rpa(ingest)
-│   │   └── services/          # crawler(동기화·정합성) · monitor(좌석 diff) · notifier(웹훅) · ws(허브)
-│   └── tests/                 # pytest 25개
+├── backend/app/
+│   ├── routers/          auth · showtimes · watches · admin · rpa(ingest)
+│   ├── services/         crawler · monitor · notifier · ws
+│   ├── models.py         User · Showtime · SeatWatch · CrawlLog
+│   └── main.py           FastAPI lifespan · /ws · /health
+├── backend/tests/        API 및 수집 정합성 테스트
 ├── rpa/
-│   ├── adapters/              # cgv(HTTP→Playwright) · megabox · lotte · mock
-│   ├── regions.py             # 서울/경기/인천 판별
-│   ├── seatmap.py             # 배치 재구성 · 명당 점수 · 변동 시뮬레이션
-│   ├── service.py             # crawl_chain(auto | real | mock)
-│   └── runner.py              # CLI · 원격 수집기(--push · --every)
-├── frontend/src/              # pages(Home · Showtime · Alerts · Admin · Login) · components · context · lib
-├── scripts/                   # 국내 VM 수집기 설치 · Windows 수집기
-├── docs/                      # 발표자료 · 산출물 · 영상 제작 도구
-├── Dockerfile · docker-compose.yml · render.yaml · netlify.toml
-└── .github/workflows/         # ci · pages · cgv-collector
+│   ├── adapters/         cgv · megabox · lotte · mock
+│   ├── regions.py        서울/경기/인천 극장명 판별
+│   ├── seatmap.py        배치 추정 · 명당 점수 · reconcile
+│   └── runner.py         원격 수집 및 CLI
+├── frontend/src/         pages · components · context · lib
+└── .github/workflows/    CI · Pages · 원격 수집
 ```
+
+**주요 API** &nbsp; [`GET /api/showtimes`](backend/app/routers/showtimes.py) · [`GET /api/showtimes/{id}/seats`](backend/app/routers/showtimes.py) · [`POST /api/watches`](backend/app/routers/watches.py) · [`POST /api/rpa/ingest`](backend/app/routers/rpa.py) · [`WS /ws`](backend/app/main.py) &nbsp; / &nbsp; [Swagger 전체 명세](https://movpick-api.onrender.com/docs)
 
 ---
 
-## ✅ Quality
+## 06 / ADMIT ONE — 로컬에서 상영하기
 
-- **pytest 25개** — 비밀번호 규칙, 좌석 배치 정원·잔여석 일치, 가입/로그인, RBAC(읽기 전용 403 · `.env` 관리자 보호), 감시 → 알림 diff, 수신 API 토큰, 실데이터 보호·혼재 방지, OAuth `redirect_uri`, 지역 필터
-- **CI** — `backend`(pytest, RPA 비활성 · 임시 DB) → `frontend`(build) → `docker`(API 이미지 + 경량 수집기 이미지 빌드, 컨테이너 `/health` 기동 점검) → `deploy`
-
-## 🚀 Quick Start
+**Python 3.11 · Node.js 필요.** 다음 명령은 Windows Git Bash 기준이며, 명령을 실행하는 위치는 저장소 루트입니다.
 
 ```bash
-cp .env.example .env                       # TiDB 미설정 시 SQLite로 동작
-py -3.11 -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
+cp .env.example .env                       # DB 미설정 시 로컬 SQLite 사용
+py -3.11 -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
 .venv/Scripts/python -m playwright install chromium
 .venv/Scripts/python -m uvicorn backend.app.main:app --reload --port 8000
-cd frontend && npm ci && npm run dev       # http://localhost:5173
 ```
 
-환경 변수 · 배포 · 원격 수집기 설정은 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** 를 참고하세요.
+별도 터미널에서:
 
-## ⚠️ Known Limitations
+```bash
+cd frontend
+npm ci
+npm run dev                               # http://localhost:5173
+```
 
-- 영화관은 잔여석 **수**만 공개하므로 좌석 단위 배치는 **추정값**입니다(화면에 표기). 기본값(`SEAT_SIMULATION=true`)에서는 크롤링 사이 구간의 취소표/신규 예매를 **시뮬레이션**하며, 알림 지연 4.7초도 이 환경에서 측정한 값입니다.
-- CGV는 국외 IP를 차단하므로 **국내 수집기**가 필요합니다. 수집기가 없으면 체인별 데모 모드로 운영합니다. 원격 수집기는 `--days 7`로 실행해야 달력 범위 전체가 채워집니다.
-- 수집·감시 루프가 API 프로세스 안에 있어 **단일 워커**로 운영합니다(확장 계획: Redis Pub/Sub, Alembic 마이그레이션).
+```bash
+# 저장소 루트에서 검증
+.venv/Scripts/python -m pytest -q
+cd frontend && npm run build
+```
 
-## 📄 License
+CI는 백엔드 테스트와 프런트 빌드를 실행하고, `main` 푸시에서는 Docker API/경량 수집기 이미지와 `/health` 기동을 확인합니다. 상세 설정은 [개발·배포 가이드](docs/DEVELOPMENT.md)를 참고하세요.
 
-[MIT](LICENSE)
+> [!NOTE]
+> 수집 간격 기본 30분(`CRAWL_INTERVAL_MINUTES`), 수집 일수 기본 7일(`CRAWL_DAYS`), 감시 간격 기본 20초(`SEAT_MONITOR_INTERVAL_SECONDS`)입니다. 원격 수집기의 `--days` 기본값은 1이므로 7일 범위를 채우려면 별도로 지정해야 합니다. 브라우저 알림 외 Telegram/Discord/Email은 각 채널의 환경 변수 설정이 필요합니다.
 
-## 👥 Team
+<div align="center">
 
-**Team movpick** — 박미금(조장) · 김모란 · 이오리 · 홍기흥
+---
+
+<sub>END CREDITS &nbsp; · &nbsp; Team movpick — 박미금 · 김모란 · 이오리 · 홍기흥 &nbsp; · &nbsp; <a href="LICENSE">MIT License</a></sub>
+
+</div>

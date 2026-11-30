@@ -1,4 +1,5 @@
 import re
+import time
 from datetime import date, datetime
 
 import requests
@@ -8,10 +9,19 @@ from .base import USER_AGENT, BaseAdapter, CrawlError, parse_hm
 
 BOOKING_PAGE = "https://cgv.co.kr/cnm/movieBook"
 SCHEDULE_API = "https://cgv.co.kr/api/v1/booking/searchMovScnInfo?coCd=A420&siteNo={site}&scnYmd={de}&rtctlScopCd=08"
+SITE_LIST_API = "https://cgv.co.kr/api/v1/booking/searchRegnSiteList?coCd=A420&regnGrpCd={grp}"
 POSTER_BASE = "https://cdn.cgv.co.kr/cgvpomsfilm/Movie/Thumbnail/Poster/"
 POSTER_SIZE = re.compile(r"_\d+\.jpg$")  # API 가 주는 _185 는 CDN 미제공 → _320 사용
-# 서울: 강남, 용산아이파크몰 / 경기: 동탄, 광교 / 인천: 인천, 부평
-SITES = ["0056", "0013", "0106", "0257", "0002", "0021"]
+REGN_GROUPS = ("01", "02")  # 01=서울, 02=경기 (03=인천 제외)
+# 지점 목록 조회 실패 시 대체 지점 — 마지막 확인 시점의 서울(28)·경기(48) 전 지점
+FALLBACK_SITES = [
+    "0056", "0001", "0366", "0010", "0063", "0252", "0230", "0009", "0057", "0288", "0030", "0046", "0300", "0276",
+    "0150", "P001", "P013", "0040", "0112", "0292", "0059", "0074", "0013", "0131", "0199", "0107", "0223", "0191",
+    "0260", "0270", "0374", "0257", "0348", "0232", "0358", "0344", "0278", "0188", "0298", "0329", "0351", "0124",
+    "0041", "0106", "0359", "0265", "0233", "0226", "0155", "0015", "0194", "0196", "0143", "0274", "0055", "0211",
+    "0279", "0003", "0262", "0338", "0004", "0307", "0271", "0113", "0205", "0054", "0148", "0371", "0195", "0052",
+    "0334", "0214", "0309", "0301", "0145", "0365",
+]
 
 # Cloudflare WAF 는 브라우저 XHR 형태(Referer/Origin/Sec-Fetch-*)가 아닌 요청을 403 으로 차단
 XHR_HEADERS = {
@@ -40,6 +50,12 @@ def block_reason(headers, body: str) -> str:
     return f" ({', '.join(p for p in parts if p)})" if any(parts) else ""
 
 
+def site_nos(list_bodies: list[dict]) -> list[str]:
+    """지역별 지점 목록 응답에서 운영 중인 지점 번호만 추출"""
+    return [str(d["siteNo"]) for res in list_bodies for d in (res.get("data") or [])
+            if d.get("siteNo") and d.get("bzplcOperStusNm") in (None, "운영중")]
+
+
 class CgvAdapter(BaseAdapter):
     """CGV 스케줄 API (Cloudflare WAF).
     1차: 브라우저 XHR 헤더를 갖춘 HTTP 요청 (가볍고 빠름)
@@ -50,13 +66,14 @@ class CgvAdapter(BaseAdapter):
 
     def fetch(self, day: date) -> list[ShowtimeData]:
         de = day.strftime("%Y%m%d")
-        urls = [SCHEDULE_API.format(site=s, de=de) for s in SITES]
         try:
+            sites = self._sites(self._fetch_http([SITE_LIST_API.format(grp=g) for g in REGN_GROUPS]))
+            urls = [SCHEDULE_API.format(site=s, de=de) for s in sites]
             responses = self._fetch_http(urls)
             self.via = "http"
         except CrawlError as http_error:
             try:
-                responses = self._fetch_browser(urls)
+                responses = self._fetch_browser_all(de)
                 self.via = "playwright"
             except CrawlError as e:
                 raise CrawlError(f"{http_error} / {e}") from e
@@ -64,6 +81,9 @@ class CgvAdapter(BaseAdapter):
         if not items:
             raise CrawlError("CGV 상영 시간표가 비어 있습니다.")
         return items
+
+    def _sites(self, list_bodies: list[dict]) -> list[str]:
+        return site_nos(list_bodies) or FALLBACK_SITES
 
     def _fetch_http(self, urls: list[str]) -> list[dict]:
         out = []
@@ -77,7 +97,8 @@ class CgvAdapter(BaseAdapter):
                 out.append(res.json())
         return out
 
-    def _fetch_browser(self, urls: list[str]) -> list[dict]:
+    def _fetch_browser_all(self, de: str) -> list[dict]:
+        """브라우저 세션에서 지점 목록 조회 후 전 지점 스케줄 수집."""
         from playwright.sync_api import Error as PlaywrightError
         from playwright.sync_api import sync_playwright
 
@@ -85,16 +106,23 @@ class CgvAdapter(BaseAdapter):
             with sync_playwright() as p:
                 browser = p.chromium.launch(headless=self.headless, proxy=self.playwright_proxy,
                                             args=["--no-sandbox", "--disable-dev-shm-usage"])
-                page = browser.new_page(user_agent=USER_AGENT, locale="ko-KR")
+                ctx = browser.new_context(user_agent=USER_AGENT, locale="ko-KR")
+                page = ctx.new_page()
                 page.goto(BOOKING_PAGE, timeout=self.timeout * 1000, wait_until="domcontentloaded")
-                responses = page.evaluate(FETCH_JS, urls)
+                # __cf_bm 쿠키가 발급돼야 API 호출이 통과된다 (봇 검증 완료 대기)
+                deadline = time.time() + 20
+                while time.time() < deadline and not any(c["name"] == "__cf_bm" for c in ctx.cookies()):
+                    page.wait_for_timeout(500)
+                sites = self._sites([r["body"] or {} for r in page.evaluate(
+                    FETCH_JS, [SITE_LIST_API.format(grp=g) for g in REGN_GROUPS])])
+                responses = page.evaluate(FETCH_JS, [SCHEDULE_API.format(site=s, de=de) for s in sites])
                 browser.close()
         except PlaywrightError as e:
             raise CrawlError(f"Playwright 오류: {str(e).splitlines()[0]}") from e
-        for res in responses:
-            if res["status"] != 200 or not res["body"]:
-                raise CrawlError(f"Playwright 수집 차단: HTTP {res['status']}")
-        return [r["body"] for r in responses]
+        ok = [r["body"] for r in responses if r["status"] == 200 and r["body"]]
+        if not ok:
+            raise CrawlError("Playwright 수집 차단: 모든 지점 응답 실패")
+        return ok
 
     def _item(self, m: dict, de: str) -> ShowtimeData:
         scn_day = datetime.strptime(m.get("scnYmd") or de, "%Y%m%d").date()

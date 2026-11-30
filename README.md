@@ -44,7 +44,7 @@ CGV · 메가박스 · 롯데시네마의 상영 시간표를 모으고,<br />
 
 | 상영 안내 | movpick의 답 |
 |:---|:---|
-| **어디서?** | 3사 18개 수집 대상 극장의 시간표를 날짜·지역(서울/경기/인천)·체인별로 탐색 |
+| **어디서?** | 3사의 서울·경기 전 지점(약 180개관) 시간표를 날짜·지역·체인별로 탐색 |
 | **어느 자리?** | 스크린과 좌석의 상대 위치를 점수화하고 비어 있는 명당 중 최대 4석을 추천 |
 | **언제?** | 명당 전체 또는 지정 좌석을 감시하고, 새로 빈 자리만 사용자별로 알림 |
 
@@ -60,7 +60,7 @@ CGV · 메가박스 · 롯데시네마의 상영 시간표를 모으고,<br />
     <td width="50%" valign="top">
       <img src="assets/screens/home.jpg" alt="영화와 극장별 상영 시간표 화면" width="100%" /><br />
       <strong>SCENE 01 · 상영작 탐색</strong><br />
-      날짜 달력, 서울·경기·인천 및 영화관 체인 필터로 회차와 잔여석을 확인합니다.
+      날짜 달력, 서울·경기 지역 및 영화관 체인 필터로 회차와 잔여석을 확인합니다.
     </td>
     <td width="50%" valign="top">
       <img src="assets/screens/seat.jpg" alt="명당 하이라이트가 표시된 좌석 지도" width="100%" /><br />
@@ -150,7 +150,7 @@ movpick/
 ├── backend/tests/        API 및 수집 정합성 테스트
 ├── rpa/
 │   ├── adapters/         cgv · megabox · lotte · mock
-│   ├── regions.py        서울/경기/인천 극장명 판별
+│   ├── regions.py        서울/경기 극장명 판별
 │   ├── seatmap.py        배치 추정 · 명당 점수 · reconcile
 │   └── runner.py         원격 수집 및 CLI
 ├── frontend/src/         pages · components · context · lib

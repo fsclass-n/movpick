@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import func, select, text
 
 from .config import settings
@@ -46,6 +47,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="movpick API", version="1.0.0", lifespan=lifespan,
               description="RPA 기반 영화 상영 시간표 동기화 · 명당 자리 실시간 예매 추천 API")
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.frontend_origins,

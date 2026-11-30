@@ -4,7 +4,7 @@ export const CHAINS = {
   lotte: { label: '롯데시네마', color: '#f97316' },
 }
 
-export const REGIONS = { seoul: '서울', gyeonggi: '경기', incheon: '인천' }
+export const REGIONS = { seoul: '서울', gyeonggi: '경기' }
 
 export const PASSWORD_RULES = [
   { id: 'len', label: '8자 이상', test: (v) => v.length >= 8 },

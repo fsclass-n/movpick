@@ -142,15 +142,16 @@ def test_stats_and_ws(client):
 
 def test_region_filter(client):
     day = date.today() + timedelta(days=1)
-    persist(crawl_chain("lotte", day, "mock"), "test")  # 모의 데이터 극장이 3개 지역에 분산
+    persist(crawl_chain("lotte", day, "mock"), "test")  # 모의 데이터 극장이 2개 지역에 분산
     res = client.get("/api/regions")
-    assert {r["id"] for r in res.json()} == {"seoul", "gyeonggi", "incheon"}
+    assert {r["id"] for r in res.json()} == {"seoul", "gyeonggi"}
     shows = client.get("/api/showtimes", params={"date": day.isoformat()}).json()
-    assert {s["region"] for s in shows if s["chain"] == "lotte"} == {"seoul", "gyeonggi", "incheon"}
-    for r in ("seoul", "gyeonggi", "incheon"):
+    assert {s["region"] for s in shows if s["chain"] == "lotte"} == {"seoul", "gyeonggi"}
+    for r in ("seoul", "gyeonggi"):
         rows = client.get("/api/showtimes", params={"date": day.isoformat(), "region": r}).json()
         assert rows and all(s["region"] == r for s in rows)
     assert client.get("/api/showtimes", params={"region": "busan"}).status_code == 422
+    assert client.get("/api/showtimes", params={"region": "incheon"}).status_code == 422  # 인천은 수집·필터 대상 아님
 
 
 def test_persist_dedupes_duplicate_items():

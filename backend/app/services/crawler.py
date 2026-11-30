@@ -4,10 +4,11 @@ import asyncio
 import logging
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 
 from rpa import seatmap
 from rpa.models import CrawlResult
+from rpa.regions import REGION_KEYWORDS
 from rpa.service import CHAINS, crawl_chain
 
 from ..config import settings
@@ -98,6 +99,11 @@ def _cleanup(db) -> None:
     db.execute(delete(SeatWatch).where(SeatWatch.showtime_id.in_(old_ids)))
     db.execute(delete(Showtime).where(Showtime.start_at < cutoff))
     db.execute(delete(CrawlLog).where(CrawlLog.started_at < datetime.now() - timedelta(days=14)))
+    # 인천은 수집 대상이 아님: 구 버전 수집기 등에서 유입된 인천 극장 회차와 알림을 제거
+    incheon = or_(*(Showtime.theater.like(f"%{k}%") for k in REGION_KEYWORDS["incheon"]))
+    incheon_ids = select(Showtime.id).where(incheon)
+    db.execute(delete(SeatWatch).where(SeatWatch.showtime_id.in_(incheon_ids)))
+    db.execute(delete(Showtime).where(incheon))
 
 
 class CrawlerManager:

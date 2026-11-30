@@ -20,6 +20,7 @@
 - Timestamps are naive local time (`datetime.now`); Docker sets `TZ=Asia/Seoul`.
 - Backend must run with a single worker (crawler/monitor loops live in-process).
 - Tailwind v4: custom reusable classes are defined with `@utility` in `frontend/src/index.css`.
+- Region is derived from theater names by `region_of()` in `rpa/regions.py` (no DB column); `REGIONS` lists the regions exposed as filters (currently `seoul`/`gyeonggi` — 인천 keywords stay so stray incheon data classifies correctly, and `crawler._cleanup` purges incheon rows). Adapters discover all 서울/경기 branches from each chain's branch-list API (fallback list on failure); CGV discovery needs the browser path when plain requests get 403 — wait for the `__cf_bm` cookie before evaluating fetches. Frontend mirrors exposed regions in `frontend/src/lib/format.js` (`REGIONS`). Crawl window = `CRAWL_DAYS` (default 7 days).
 
 ## Video (docs/video)
 - Single source of truth for timing/narration: `docs/video/tools/video_scenes.py` (total must be exactly 600s).

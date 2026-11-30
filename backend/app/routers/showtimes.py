@@ -7,7 +7,7 @@ from sqlalchemy import and_, not_, or_, select
 from sqlalchemy.orm import Session
 
 from rpa import seatmap
-from rpa.regions import REGION_KEYWORDS, REGION_LABELS, SEOUL_EXCEPTIONS
+from rpa.regions import REGION_KEYWORDS, REGION_LABELS, REGIONS, SEOUL_EXCEPTIONS
 from rpa.service import CHAIN_LABELS
 
 from ..db import get_db
@@ -16,7 +16,7 @@ from ..schemas import ShowtimeOut
 
 router = APIRouter(prefix="/api", tags=["showtimes"])
 
-Region = Literal["seoul", "gyeonggi", "incheon"]
+Region = Literal["seoul", "gyeonggi"]
 
 
 def _day_range(day: date | None) -> tuple[datetime, datetime]:
@@ -47,7 +47,7 @@ def chains():
 
 @router.get("/regions")
 def regions():
-    return [{"id": k, "label": v} for k, v in REGION_LABELS.items()]
+    return [{"id": k, "label": REGION_LABELS[k]} for k in REGIONS]
 
 
 @router.get("/showtimes", response_model=list[ShowtimeOut])
@@ -73,7 +73,7 @@ def list_showtimes(
     if q:
         like = f"%{q}%"
         stmt = stmt.where(or_(Showtime.movie_title.like(like), Showtime.theater.like(like)))
-    return db.scalars(stmt.order_by(Showtime.start_at, Showtime.theater).limit(1000)).all()
+    return db.scalars(stmt.order_by(Showtime.start_at, Showtime.theater).limit(20000)).all()
 
 
 @router.get("/movies")

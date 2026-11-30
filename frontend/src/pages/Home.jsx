@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBolt, faChevronDown, faCouch, faFilm, faLocationDot, faMagnifyingGlass, faRotate } from '@fortawesome/free-solid-svg-icons'
+import { faBolt, faCalendarDays, faChevronDown, faCouch, faFilm, faLocationDot, faMagnifyingGlass, faRotate } from '@fortawesome/free-solid-svg-icons'
 import { Spinner } from '../components/Guards'
 import Poster from '../components/Poster'
 import { useRealtimeEvent } from '../context/RealtimeContext'
 import { useToast } from '../context/ToastContext'
 import { api } from '../lib/api'
-import { CHAINS, fmtDateTime, fmtTime, pct, ratingTone, shortRating, toDateParam } from '../lib/format'
+import { CHAINS, REGIONS, fmtDateTime, fmtTime, pct, ratingTone, shortRating, toDateParam } from '../lib/format'
 
 const DAYS = [0, 1].map((offset) => {
   const d = new Date()
   d.setDate(d.getDate() + offset)
   return { offset, param: toDateParam(d), label: offset === 0 ? '오늘' : '내일', sub: `${d.getMonth() + 1}.${d.getDate()}` }
 })
+const MAX_DAY = toDateParam(new Date(Date.now() + 6 * 864e5))
 
 function SeatPill({ st }) {
   const ratio = st.available_seats / Math.max(1, st.total_seats)
@@ -79,6 +80,7 @@ export default function Home() {
   const toast = useToast()
   const [day, setDay] = useState(DAYS[0].param)
   const [chain, setChain] = useState('')
+  const [region, setRegion] = useState('')
   const [q, setQ] = useState(params.get('q') || '')
   const [shows, setShows] = useState(null)
   const [error, setError] = useState(null)
@@ -87,8 +89,8 @@ export default function Home() {
 
   const load = useCallback(() => {
     setError(null)
-    return api('/api/showtimes', { query: { date: day, chain } }).then(setShows).catch((e) => setError(e.message))
-  }, [day, chain])
+    return api('/api/showtimes', { query: { date: day, chain, region } }).then(setShows).catch((e) => setError(e.message))
+  }, [day, chain, region])
   useEffect(() => { setShows(null); load() }, [load])
 
   useRealtimeEvent('seat_update', (m) =>
@@ -131,10 +133,21 @@ export default function Home() {
 
       <section className="sticky top-16 z-20 -mx-5 mt-6 border-b border-line bg-ink/85 px-5 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {DAYS.map((d) => (
               <button key={d.param} onClick={() => setDay(d.param)} className={`chip ${day === d.param ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
                 {d.label} <span className="opacity-70">{d.sub}</span>
+              </button>
+            ))}
+            <label className="relative">
+              <FontAwesomeIcon icon={faCalendarDays} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted" />
+              <input type="date" value={day} min={DAYS[0].param} max={MAX_DAY} onChange={(e) => e.target.value && setDay(e.target.value)}
+                className="input w-40 py-1.5 pl-9 text-xs" aria-label="상영 날짜 선택" />
+            </label>
+            <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
+            {[['', '전체'], ...Object.entries(REGIONS)].map(([k, label]) => (
+              <button key={k || 'all'} onClick={() => setRegion(k)} className={`chip ${region === k ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
+                {label}
               </button>
             ))}
           </div>

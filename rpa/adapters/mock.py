@@ -6,10 +6,11 @@ from datetime import date, datetime, timedelta
 from ..models import ShowtimeData
 from .base import BaseAdapter
 
+# 서울 2곳 + 경기 2곳 + 인천 2곳 (실제 수집 대상 극장과 동일 구성)
 THEATERS = {
-    "cgv": ["CGV 강남", "CGV 용산아이파크몰"],
-    "megabox": ["메가박스 코엑스", "메가박스 강남"],
-    "lotte": ["롯데시네마 월드타워", "롯데시네마 가산디지털"],
+    "cgv": ["CGV 강남", "CGV 용산아이파크몰", "CGV 동탄", "CGV 광교", "CGV 인천", "CGV 부평"],
+    "megabox": ["메가박스 코엑스", "메가박스 강남", "메가박스 수원", "메가박스 킨텍스", "메가박스 송도", "메가박스 인천논현"],
+    "lotte": ["롯데시네마 월드타워", "롯데시네마 가산디지털", "롯데시네마 수원", "롯데시네마 동탄", "롯데시네마 인천터미널", "롯데시네마 인천아시아드"],
 }
 SCREENS = [("1관", 172), ("3관 IMAX", 300), ("5관 Dolby", 248), ("7관 리클라이너", 96), ("9관", 140)]
 MOVIES = [

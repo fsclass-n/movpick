@@ -147,7 +147,7 @@ class CrawlerManager:
             results = []
             try:
                 for chain in chains or CHAINS:
-                    for day in (date.today(), date.today() + timedelta(days=1)):
+                    for day in (date.today() + timedelta(days=i) for i in range(settings.crawl_days)):
                         results.append(await self._crawl_one(chain, day, trigger))
             finally:
                 self.running = False

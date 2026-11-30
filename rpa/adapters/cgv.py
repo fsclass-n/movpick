@@ -10,7 +10,8 @@ BOOKING_PAGE = "https://cgv.co.kr/cnm/movieBook"
 SCHEDULE_API = "https://cgv.co.kr/api/v1/booking/searchMovScnInfo?coCd=A420&siteNo={site}&scnYmd={de}&rtctlScopCd=08"
 POSTER_BASE = "https://cdn.cgv.co.kr/cgvpomsfilm/Movie/Thumbnail/Poster/"
 POSTER_SIZE = re.compile(r"_\d+\.jpg$")  # API 가 주는 _185 는 CDN 미제공 → _320 사용
-SITES = ["0056", "0013"]  # 강남, 용산아이파크몰
+# 서울: 강남, 용산아이파크몰 / 경기: 동탄, 광교 / 인천: 인천, 부평
+SITES = ["0056", "0013", "0106", "0257", "0002", "0021"]
 
 # Cloudflare WAF 는 브라우저 XHR 형태(Referer/Origin/Sec-Fetch-*)가 아닌 요청을 403 으로 차단
 XHR_HEADERS = {

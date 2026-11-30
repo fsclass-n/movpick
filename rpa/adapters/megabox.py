@@ -7,7 +7,8 @@ from ..models import ShowtimeData
 from .base import USER_AGENT, BaseAdapter, CrawlError, parse_hm
 
 ENDPOINT = "https://www.megabox.co.kr/on/oh/ohc/Brch/schedulePage.do"
-BRANCHES = ["1351", "1372"]  # 코엑스, 강남
+# 서울: 코엑스, 강남 / 경기: 수원, 킨텍스 / 인천: 송도(트리플스트리트), 인천논현
+BRANCHES = ["1351", "1372", "0051", "4112", "4062", "4051"]
 
 
 def clean(text: str | None) -> str:

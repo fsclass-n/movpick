@@ -7,7 +7,8 @@ from ..models import ShowtimeData
 from .base import USER_AGENT, BaseAdapter, CrawlError, parse_hm
 
 ENDPOINT = "https://www.lottecinema.co.kr/LCWS/Ticketing/TicketingData.aspx"
-CINEMAS = ["1|0001|1016", "1|0001|1013"]  # 월드타워, 가산디지털
+# 서울: 월드타워, 가산디지털 / 경기: 수원(수원역), 동탄 / 인천: 인천터미널, 인천아시아드
+CINEMAS = ["1|0001|1016", "1|0001|1013", "1|0002|3024", "1|0002|3048", "1|0002|3038", "1|0002|3035"]
 
 
 class LotteAdapter(BaseAdapter):

@@ -66,6 +66,7 @@ class Settings:
     rpa_headless: bool = _bool("RPA_HEADLESS", True)
     rpa_timeout_seconds: int = _int("RPA_TIMEOUT_SECONDS", 20)
     crawl_interval_minutes: int = _int("CRAWL_INTERVAL_MINUTES", 30)
+    crawl_days: int = max(1, _int("CRAWL_DAYS", 7))
     seat_monitor_interval_seconds: int = _int("SEAT_MONITOR_INTERVAL_SECONDS", 20)
     seat_simulation: bool = _bool("SEAT_SIMULATION", True)
     rpa_proxy_url: str = _str("RPA_PROXY_URL")

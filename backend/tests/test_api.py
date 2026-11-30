@@ -140,6 +140,19 @@ def test_stats_and_ws(client):
         assert ws.receive_json()["type"] == "pong"
 
 
+def test_region_filter(client):
+    day = date.today() + timedelta(days=1)
+    persist(crawl_chain("lotte", day, "mock"), "test")  # 모의 데이터 극장이 3개 지역에 분산
+    res = client.get("/api/regions")
+    assert {r["id"] for r in res.json()} == {"seoul", "gyeonggi", "incheon"}
+    shows = client.get("/api/showtimes", params={"date": day.isoformat()}).json()
+    assert {s["region"] for s in shows if s["chain"] == "lotte"} == {"seoul", "gyeonggi", "incheon"}
+    for r in ("seoul", "gyeonggi", "incheon"):
+        rows = client.get("/api/showtimes", params={"date": day.isoformat(), "region": r}).json()
+        assert rows and all(s["region"] == r for s in rows)
+    assert client.get("/api/showtimes", params={"region": "busan"}).status_code == 422
+
+
 def test_persist_dedupes_duplicate_items():
     r = crawl_chain("lotte", date.today() + timedelta(days=2), "mock")
     unique = len(r.items)

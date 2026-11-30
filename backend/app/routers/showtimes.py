@@ -1,11 +1,13 @@
 from datetime import date, datetime, timedelta
+from typing import Literal
 
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_, select
+from sqlalchemy import and_, not_, or_, select
 from sqlalchemy.orm import Session
 
 from rpa import seatmap
+from rpa.regions import REGION_KEYWORDS, REGION_LABELS, SEOUL_EXCEPTIONS
 from rpa.service import CHAIN_LABELS
 
 from ..db import get_db
@@ -14,6 +16,8 @@ from ..schemas import ShowtimeOut
 
 router = APIRouter(prefix="/api", tags=["showtimes"])
 
+Region = Literal["seoul", "gyeonggi", "incheon"]
+
 
 def _day_range(day: date | None) -> tuple[datetime, datetime]:
     d = day or date.today()
@@ -21,15 +25,36 @@ def _day_range(day: date | None) -> tuple[datetime, datetime]:
     return start, start + timedelta(days=1, hours=6)
 
 
+def _like_any(keywords) -> object:
+    return or_(*(Showtime.theater.like(f"%{k}%") for k in keywords))
+
+
+def _region_clause(region: str):
+    """극장명 키워드 기반 지역 필터 (models.Showtime.region 과 동일 규칙)."""
+    incheon = _like_any(REGION_KEYWORDS["incheon"])
+    gyeonggi = and_(_like_any(REGION_KEYWORDS["gyeonggi"]), not_(_like_any(SEOUL_EXCEPTIONS)))
+    if region == "gyeonggi":
+        return gyeonggi
+    if region == "incheon":
+        return incheon
+    return not_(or_(gyeonggi, incheon))
+
+
 @router.get("/chains")
 def chains():
     return [{"id": k, "label": v} for k, v in CHAIN_LABELS.items()]
+
+
+@router.get("/regions")
+def regions():
+    return [{"id": k, "label": v} for k, v in REGION_LABELS.items()]
 
 
 @router.get("/showtimes", response_model=list[ShowtimeOut])
 def list_showtimes(
     day: date | None = Query(None, alias="date"),
     chain: str | None = None,
+    region: Region | None = None,
     q: str | None = Query(None, max_length=50),
     theater: str | None = None,
     upcoming: bool = True,
@@ -41,6 +66,8 @@ def list_showtimes(
         stmt = stmt.where(Showtime.start_at > datetime.now() - timedelta(minutes=10))
     if chain:
         stmt = stmt.where(Showtime.chain == chain)
+    if region:
+        stmt = stmt.where(_region_clause(region))
     if theater:
         stmt = stmt.where(Showtime.theater == theater)
     if q:
@@ -50,14 +77,16 @@ def list_showtimes(
 
 
 @router.get("/movies")
-def movies(day: date | None = Query(None, alias="date"), db: Session = Depends(get_db)):
+def movies(day: date | None = Query(None, alias="date"), region: Region | None = None,
+           db: Session = Depends(get_db)):
     """영화별 상영 회차 · 평균 예매율 · 잔여석 요약 (pandas 집계)"""
     start, end = _day_range(day)
-    rows = db.execute(
-        select(Showtime.movie_title, Showtime.rating, Showtime.poster_url, Showtime.chain,
-               Showtime.total_seats, Showtime.available_seats)
-        .where(Showtime.start_at >= start, Showtime.start_at < end)
-    ).all()
+    stmt = (select(Showtime.movie_title, Showtime.rating, Showtime.poster_url, Showtime.chain,
+                   Showtime.total_seats, Showtime.available_seats)
+            .where(Showtime.start_at >= start, Showtime.start_at < end))
+    if region:
+        stmt = stmt.where(_region_clause(region))
+    rows = db.execute(stmt).all()
     if not rows:
         return []
     df = pd.DataFrame(rows, columns=["title", "rating", "poster_url", "chain", "total", "available"])

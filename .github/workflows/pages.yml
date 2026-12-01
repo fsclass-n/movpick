@@ -5,7 +5,7 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["index.html", "assets/**", "docs/video/**", "docs/*.pptx", ".github/workflows/pages.yml"]
+    paths: ["index.html", "present.html", "assets/**", "docs/video/**", "docs/*.pptx", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - name: Stage site
         run: |
           mkdir -p _site/docs/video _site/frontend/public
-          cp index.html .nojekyll _site/
+          cp index.html present.html .nojekyll _site/
           cp -r assets _site/
           cp docs/video/movpick_final.mp4 docs/video/movpick_highlight.mp4 docs/video/movpick_final.srt _site/docs/video/
           cp docs/*.pptx _site/docs/

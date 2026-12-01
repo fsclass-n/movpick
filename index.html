@@ -349,8 +349,8 @@
         <div class="cta">
           <a class="btn red" href="https://movpick.onrender.com" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v3a2 2 0 0 0 0 4v3a2 2 0 0 0 0 4v0H4v0a2 2 0 0 0 0-4v-3a2 2 0 0 0 0-4z"/></svg>라이브 서비스</a>
-          <button class="btn gold" type="button" id="watchTalk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>온라인 발표 보기</button>
+          <a class="btn gold" href="present.html" target="_blank" rel="noopener" id="watchTalk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>온라인 발표 보기</a>
           <a class="btn" href="https://movpick-api.onrender.com/docs" target="_blank" rel="noopener">API 문서</a>
         </div>
       </div>
@@ -589,7 +589,7 @@ const TICKETS = [
   ["API", "API 문서 (Swagger)", "https://movpick-api.onrender.com/docs", "movpick-api.onrender.com/docs"],
   ["CODE", "GitHub 저장소", "https://github.com/fsclass-n/movpick", "github.com/fsclass-n/movpick"],
   ["STAGING", "스테이징", "https://movpick.netlify.app", "movpick.netlify.app"],
-  ["SLIDES", "발표자료 (16장)", "docs/프로젝트_발표자료.pptx", "발표자 노트 포함 · 다운로드"],
+  ["SLIDES", "온라인 발표 (16장)", "present.html", "전체 화면 · 발표 노트 · 발표자 보기"],
   ["DOCS", "진행일지 · 산출물 PDF", "https://github.com/fsclass-n/movpick/tree/main/docs/pdf", "단계별 진행일지 · 산출물 01~04"],
 ];
 
@@ -668,7 +668,6 @@ function markChapter(t) {
   let idx = -1; CHAPTERS.forEach((c, i) => { if (t >= c.t) idx = i; });
   document.querySelectorAll(".pill").forEach((p, i) => p.classList.toggle("on", i === idx));
 }
-$("#watchTalk").addEventListener("click", () => { $("#screenFrame").scrollIntoView({ behavior: "smooth", block: "center" }); feature.play(); });
 
 /* ---- 좌석 배치 장식: 명당(중앙·약 2/3 지점) · 예매됨 · 방금 취소표 ---- */
 (() => {

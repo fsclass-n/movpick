@@ -255,7 +255,7 @@ export default function Home() {
       </section>
       {ranked && shows && (
         <p className="mt-2 text-xs text-muted">
-          <FontAwesomeIcon icon={faCircleInfo} className="mr-1" />{SORTS[sort].hint} · 선택한 날짜 · 지역 · 체인 기준, 수집 시점의 잔여석으로 계산합니다.
+          <FontAwesomeIcon icon={faCircleInfo} className="mr-1" />{SORTS[sort].hint} · 선택한 날짜 · 지역 · 체인 기준, 수집 시점의 잔여석으로 계산합니다. 영화관 공식 박스오피스 순위는 예매율과 사전예매(미개봉작)까지 합산하므로 이 순위와 다를 수 있습니다.
           {anyReal && movies.some((m) => !m.real) && ' 데모 데이터 영화는 순위에서 제외하고 뒤에 표시합니다.'}
         </p>
       )}

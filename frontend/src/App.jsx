@@ -6,6 +6,7 @@ import { useAuth } from './context/AuthContext'
 import { useToast } from './context/ToastContext'
 import Admin from './pages/Admin'
 import Alerts from './pages/Alerts'
+import Guide from './pages/Guide'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Showtime from './pages/Showtime'
@@ -50,6 +51,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/oauth/callback" element={<Spinner label="소셜 로그인 처리 중" />} />
         <Route index element={<Home />} />
+        <Route path="/guide" element={<Guide />} />
         <Route path="/showtimes/:id" element={<Showtime />} />
         <Route path="/alerts" element={<RequireAuth><Alerts /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth admin><Admin /></RequireAuth>} />

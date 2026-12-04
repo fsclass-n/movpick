@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faArrowUp, faBell, faFilm, faGaugeHigh, faMagnifyingGlass, faRightFromBracket, faRightToBracket, faTicket, faUserShield,
+  faArrowUp, faBell, faCircleQuestion, faFilm, faGaugeHigh, faMagnifyingGlass, faRightFromBracket, faRightToBracket, faTicket, faUserShield,
 } from '@fortawesome/free-solid-svg-icons'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { useAuth } from '../context/AuthContext'
@@ -12,6 +12,7 @@ import AlertPopup from './AlertPopup'
 const NAV = [
   { to: '/', label: '상영작', icon: faFilm, end: true },
   { to: '/alerts', label: '알림 설정', icon: faBell },
+  { to: '/guide', label: '활용 가이드', icon: faCircleQuestion },
 ]
 
 export function Logo({ className = '' }) {
@@ -192,6 +193,7 @@ const FOOTER_LINKS = [
     links: [
       { label: '상영작 · 시간표', to: '/' },
       { label: '명당 자리 알림', to: '/alerts' },
+      { label: '활용 가이드', to: '/guide' },
       { label: '로그인 · 회원가입', to: '/login' },
     ],
   },

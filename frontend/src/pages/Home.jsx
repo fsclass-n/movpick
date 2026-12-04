@@ -30,8 +30,8 @@ function SeatPill({ st }) {
   )
 }
 
-function MovieCard({ movie, defaultOpen }) {
-  const [open, setOpen] = useState(defaultOpen)
+function MovieCard({ movie }) {
+  const [open, setOpen] = useState(false)
   const byTheater = useMemo(() => {
     const m = new Map()
     movie.showtimes.forEach((s) => m.set(s.theater, [...(m.get(s.theater) || []), s]))
@@ -81,6 +81,7 @@ export default function Home() {
   const [day, setDay] = useState(DAYS[0].param)
   const [chain, setChain] = useState('')
   const [region, setRegion] = useState('')
+  const [district, setDistrict] = useState('')
   const [q, setQ] = useState(params.get('q') || '')
   const [shows, setShows] = useState(null)
   const [error, setError] = useState(null)
@@ -97,11 +98,23 @@ export default function Home() {
     setShows((list) => list?.map((s) => (s.id === m.showtime_id ? { ...s, available_seats: m.available_seats } : s))))
   useRealtimeEvent('crawl_finished', () => { load(); toast.info('RPA 동기화 완료 · 상영 시간표가 갱신되었습니다.') })
 
+  const pickRegion = (k) => { setRegion(k); setDistrict('') }
+
+  // 세부 지역(서울 구 · 경기 시) 칩: 현재 날짜 · 체인 조건에서 상영 회차가 있는 곳만 회차 수와 함께 표시
+  const districts = useMemo(() => {
+    if (!region || !shows) return []
+    const counts = new Map()
+    shows.forEach((s) => s.district && counts.set(s.district, (counts.get(s.district) || 0) + 1))
+    if (district && !counts.has(district)) counts.set(district, 0)
+    return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b, 'ko'))
+  }, [region, shows, district])
+
   const movies = useMemo(() => {
     if (!shows) return []
     const needle = q.trim().toLowerCase()
     const map = new Map()
     shows
+      .filter((s) => !district || s.district === district)
       .filter((s) => !needle || s.movie_title.toLowerCase().includes(needle) || s.theater.toLowerCase().includes(needle))
       .forEach((s) => {
         const m = map.get(s.movie_title) || { title: s.movie_title, rating: s.rating, poster: null, chains: new Set(), showtimes: [], total: 0, avail: 0 }
@@ -116,7 +129,7 @@ export default function Home() {
       .map((m) => ({ ...m, chains: [...m.chains], rate: 1 - m.avail / Math.max(1, m.total) }))
       .map((m) => ({ ...m, real: m.showtimes.some((s) => s.source === 'real') }))
       .sort((a, b) => (b.real - a.real) || b.showtimes.length * (0.5 + b.rate) - a.showtimes.length * (0.5 + a.rate))
-  }, [shows, q])
+  }, [shows, q, district])
 
   const live = shows?.filter((s) => s.source === 'real').length ?? 0
   const lastSync = shows?.reduce((t, s) => (s.updated_at > t ? s.updated_at : t), '')
@@ -146,12 +159,13 @@ export default function Home() {
             </label>
             <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
             {[['', '전체'], ...Object.entries(REGIONS)].map(([k, label]) => (
-              <button key={k || 'all'} onClick={() => setRegion(k)} className={`chip ${region === k ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
-                {label}
+              <button key={k || 'all'} onClick={() => pickRegion(k)} aria-pressed={region === k}
+                className={`chip ${region === k ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
+                {k && <FontAwesomeIcon icon={faLocationDot} className="text-[10px]" />}{label}
               </button>
             ))}
           </div>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
+          <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5">
             {[['', '전체'], ...Object.entries(CHAINS).map(([k, v]) => [k, v.label])].map(([k, label]) => (
               <button key={k || 'all'} onClick={() => setChain(k)} className={`chip shrink-0 ${chain === k ? 'border-fg/60 bg-surface-2 text-fg' : 'text-muted hover:text-fg'}`}>
                 {k && <span className="size-2 rounded-full" style={{ background: CHAINS[k].color }} />}{label}
@@ -164,6 +178,20 @@ export default function Home() {
               placeholder="영화 · 극장 검색" className="input py-2.5 pl-10" aria-label="영화 또는 극장 검색" />
           </div>
         </div>
+        {region && (
+          <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
+            <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-muted">세부 지역</span>
+            <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label={`${REGIONS[region]} 세부 지역 선택`}>
+              {[['', `${REGIONS[region]} 전체`, shows?.length], ...districts.map(([d, n]) => [d, d, n])].map(([d, label, n]) => (
+                <button key={d || 'all'} onClick={() => setDistrict(d)} aria-pressed={district === d}
+                  className={`chip shrink-0 py-1 ${district === d ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
+                  {label}{n != null && <span className="opacity-60">{n}</span>}
+                </button>
+              ))}
+              {shows && districts.length === 0 && <span className="text-xs text-muted/70">상영 회차가 있는 지역이 없습니다.</span>}
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="mt-6">
@@ -179,7 +207,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {movies.map((m, i) => <MovieCard key={m.title} movie={m} defaultOpen={i < 2} />)}
+            {movies.map((m) => <MovieCard key={m.title} movie={m} />)}
           </div>
         )}
       </section>

@@ -57,6 +57,7 @@ class ShowtimeOut(BaseModel):
     chain: str
     theater: str
     region: str = "seoul"
+    district: str = ""
     screen: str
     movie_title: str
     rating: str | None

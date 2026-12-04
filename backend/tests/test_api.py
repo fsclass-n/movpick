@@ -150,6 +150,13 @@ def test_region_filter(client):
     for r in ("seoul", "gyeonggi"):
         rows = client.get("/api/showtimes", params={"date": day.isoformat(), "region": r}).json()
         assert rows and all(s["region"] == r for s in rows)
+    regions = {r["id"]: r["districts"] for r in res.json()}
+    assert "강남구" in regions["seoul"] and "수원시" in regions["gyeonggi"]
+    for s in shows:
+        assert s["district"] in regions[s["region"]]
+    picked = next(s["district"] for s in shows if s["region"] == "gyeonggi")
+    rows = client.get("/api/showtimes", params={"date": day.isoformat(), "district": picked}).json()
+    assert rows and all(s["district"] == picked for s in rows)
     assert client.get("/api/showtimes", params={"region": "busan"}).status_code == 422
     assert client.get("/api/showtimes", params={"region": "incheon"}).status_code == 422  # 인천은 수집·필터 대상 아님
 
@@ -256,3 +263,15 @@ def test_oauth_redirect_uri_follows_request_host(client, monkeypatch):
     assert redirect_uri(backend_url="") == "http://testserver/api/auth/oauth/google/callback"
     # 명시적으로 지정한 공개 주소는 그대로 사용
     assert redirect_uri(backend_url="https://api.example.com") == "https://api.example.com/api/auth/oauth/google/callback"
+
+
+def test_district_of_theater_names():
+    from rpa.regions import district_of
+    cases = {
+        "CGV 강남": "강남구", "메가박스 강남": "서초구", "메가박스 코엑스": "강남구", "롯데시네마 월드타워": "송파구",
+        "롯데시네마 신대방(구로디지털역)": "동작구", "CGV 구로": "구로구", "롯데시네마 김포공항": "강서구",
+        "CGV 동대문": "중구", "롯데시네마 청량리": "동대문구", "롯데시네마 위례": "성남시",
+        "CGV 스타필드시티위례": "하남시", "롯데시네마 광교": "수원시", "CGV 동탄역": "화성시",
+        "메가박스 평내호평역(구.남양주)": "남양주시", "CGV 양주옥정": "양주시", "메가박스 금정AK플라자": "군포시",
+    }
+    assert {name: district_of(name) for name in cases} == cases

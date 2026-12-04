@@ -7,7 +7,7 @@ from sqlalchemy import and_, not_, or_, select
 from sqlalchemy.orm import Session
 
 from rpa import seatmap
-from rpa.regions import REGION_KEYWORDS, REGION_LABELS, REGIONS, SEOUL_EXCEPTIONS
+from rpa.regions import DISTRICT_KEYWORDS, REGION_KEYWORDS, REGION_LABELS, REGIONS, SEOUL_EXCEPTIONS
 from rpa.service import CHAIN_LABELS
 
 from ..db import get_db
@@ -47,7 +47,8 @@ def chains():
 
 @router.get("/regions")
 def regions():
-    return [{"id": k, "label": REGION_LABELS[k]} for k in REGIONS]
+    return [{"id": k, "label": REGION_LABELS[k], "districts": sorted(d for d, _ in DISTRICT_KEYWORDS[k])}
+            for k in REGIONS]
 
 
 @router.get("/showtimes", response_model=list[ShowtimeOut])
@@ -55,6 +56,7 @@ def list_showtimes(
     day: date | None = Query(None, alias="date"),
     chain: str | None = None,
     region: Region | None = None,
+    district: str | None = Query(None, max_length=20),
     q: str | None = Query(None, max_length=50),
     theater: str | None = None,
     upcoming: bool = True,
@@ -73,7 +75,8 @@ def list_showtimes(
     if q:
         like = f"%{q}%"
         stmt = stmt.where(or_(Showtime.movie_title.like(like), Showtime.theater.like(like)))
-    return db.scalars(stmt.order_by(Showtime.start_at, Showtime.theater).limit(20000)).all()
+    rows = db.scalars(stmt.order_by(Showtime.start_at, Showtime.theater).limit(20000)).all()
+    return [s for s in rows if s.district == district] if district else rows
 
 
 @router.get("/movies")

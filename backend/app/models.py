@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from rpa.regions import region_of
+from rpa.regions import district_of, region_of
 
 from .accounts import READ_ONLY_EMAILS
 from .db import Base
@@ -57,6 +57,11 @@ class Showtime(Base):
     def region(self) -> str:
         """극장명에서 추론한 지역: seoul | gyeonggi | incheon"""
         return region_of(self.theater)
+
+    @property
+    def district(self) -> str:
+        """극장명에서 추론한 세부 지역: 서울 구 / 경기 시"""
+        return district_of(self.theater)
 
 
 class SeatWatch(Base):

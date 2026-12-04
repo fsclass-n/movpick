@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBolt, faCalendarDays, faChevronDown, faCouch, faFilm, faLocationDot, faMagnifyingGlass, faRotate } from '@fortawesome/free-solid-svg-icons'
+import {
+  faBolt, faCalendarDays, faChevronDown, faCircleInfo, faCouch, faFilm, faFire, faLocationDot, faMagnifyingGlass, faRankingStar, faRotate, faThumbsUp,
+} from '@fortawesome/free-solid-svg-icons'
 import { Spinner } from '../components/Guards'
 import Poster from '../components/Poster'
 import { useRealtimeEvent } from '../context/RealtimeContext'
 import { useToast } from '../context/ToastContext'
 import { api } from '../lib/api'
-import { CHAINS, REGIONS, fmtDateTime, fmtTime, pct, ratingTone, shortRating, toDateParam } from '../lib/format'
+import { CHAINS, RATINGS, REGIONS, fmtDateTime, fmtTime, pct, ratingKey, ratingTone, shortRating, toDateParam } from '../lib/format'
 
 const DAYS = [0, 1].map((offset) => {
   const d = new Date()
@@ -15,6 +17,14 @@ const DAYS = [0, 1].map((offset) => {
   return { offset, param: toDateParam(d), label: offset === 0 ? '오늘' : '내일', sub: `${d.getMonth() + 1}.${d.getDate()}` }
 })
 const MAX_DAY = toDateParam(new Date(Date.now() + 6 * 864e5))
+
+// 순위 기준: 수집 시점의 잔여석으로 계산 (예매 좌석 = 총 좌석 - 잔여석)
+const SORTS = {
+  recommend: { label: '추천순', icon: faThumbsUp, score: (m) => m.showtimes.length * (0.5 + m.rate) },
+  popular: { label: '인기 순위', icon: faFire, score: (m) => m.sold, hint: '예매된 좌석 수가 많은 순' },
+  rate: { label: '예매율 순위', icon: faRankingStar, score: (m) => m.rate, hint: '예매 좌석 ÷ 전체 좌석 비율이 높은 순' },
+}
+const RANK_TONES = ['bg-gold text-ink', 'bg-fg/85 text-ink', 'bg-orange-400 text-ink']
 
 function SeatPill({ st }) {
   const ratio = st.available_seats / Math.max(1, st.total_seats)
@@ -30,7 +40,7 @@ function SeatPill({ st }) {
   )
 }
 
-function MovieCard({ movie }) {
+function MovieCard({ movie, rank }) {
   const [open, setOpen] = useState(false)
   const byTheater = useMemo(() => {
     const m = new Map()
@@ -40,7 +50,13 @@ function MovieCard({ movie }) {
   return (
     <article className="card overflow-hidden animate-fade-up">
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-stretch gap-4 p-4 text-left">
-        <Poster url={movie.poster} title={movie.title} className="aspect-[2/3] w-20 shrink-0 rounded-lg sm:w-24" />
+        <div className="relative shrink-0">
+          <Poster url={movie.poster} title={movie.title} className="aspect-[2/3] w-20 rounded-lg sm:w-24" />
+          {rank && (
+            <span className={`title-cine absolute -left-2 -top-2 grid size-8 place-items-center rounded-full text-lg shadow-lg shadow-black/40 ${RANK_TONES[rank - 1] || 'bg-surface-2 text-fg ring-1 ring-line'}`}
+              aria-label={`${rank}위`}>{rank}</span>
+          )}
+        </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start gap-2">
             {movie.rating && <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${ratingTone(movie.rating)}`}>{shortRating(movie.rating)}</span>}
@@ -53,7 +69,10 @@ function MovieCard({ movie }) {
             <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] text-muted">{movie.showtimes.length}회차</span>
           </div>
           <div className="mt-auto pt-3">
-            <div className="flex justify-between text-xs text-muted"><span>예매율</span><span className="font-semibold text-gold">{pct(movie.rate)}</span></div>
+            <div className="flex justify-between text-xs text-muted">
+              <span>예매율 <span className="font-semibold text-gold">{pct(movie.rate)}</span></span>
+              <span>예매 <span className="font-semibold text-fg">{movie.sold.toLocaleString()}</span>석</span>
+            </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
               <div className="h-full rounded-full bg-gradient-to-r from-accent to-gold" style={{ width: `${Math.max(3, movie.rate * 100)}%` }} />
             </div>
@@ -82,15 +101,22 @@ export default function Home() {
   const [chain, setChain] = useState('')
   const [region, setRegion] = useState('')
   const [district, setDistrict] = useState('')
+  const [age, setAge] = useState('')
+  const [sort, setSort] = useState('recommend')
   const [q, setQ] = useState(params.get('q') || '')
   const [shows, setShows] = useState(null)
   const [error, setError] = useState(null)
 
   useEffect(() => setQ(params.get('q') || ''), [params])
 
+  const latest = useRef(0)
   const load = useCallback(() => {
+    // 필터를 빠르게 바꾸면 이전 요청이 늦게 도착해 결과를 덮어쓸 수 있으므로 마지막 요청의 응답만 반영
+    const id = ++latest.current
     setError(null)
-    return api('/api/showtimes', { query: { date: day, chain, region } }).then(setShows).catch((e) => setError(e.message))
+    return api('/api/showtimes', { query: { date: day, chain, region } })
+      .then((rows) => id === latest.current && setShows(rows))
+      .catch((e) => id === latest.current && setError(e.message))
   }, [day, chain, region])
   useEffect(() => { setShows(null); load() }, [load])
 
@@ -115,6 +141,7 @@ export default function Home() {
     const map = new Map()
     shows
       .filter((s) => !district || s.district === district)
+      .filter((s) => !age || ratingKey(s.rating) === age)
       .filter((s) => !needle || s.movie_title.toLowerCase().includes(needle) || s.theater.toLowerCase().includes(needle))
       .forEach((s) => {
         const m = map.get(s.movie_title) || { title: s.movie_title, rating: s.rating, poster: null, chains: new Set(), showtimes: [], total: 0, avail: 0 }
@@ -126,10 +153,21 @@ export default function Home() {
         map.set(s.movie_title, m)
       })
     return [...map.values()]
-      .map((m) => ({ ...m, chains: [...m.chains], rate: 1 - m.avail / Math.max(1, m.total) }))
+      .map((m) => ({ ...m, chains: [...m.chains], sold: m.total - m.avail, rate: 1 - m.avail / Math.max(1, m.total) }))
       .map((m) => ({ ...m, real: m.showtimes.some((s) => s.source === 'real') }))
-      .sort((a, b) => (b.real - a.real) || b.showtimes.length * (0.5 + b.rate) - a.showtimes.length * (0.5 + a.rate))
-  }, [shows, q, district])
+      // 실데이터 영화를 데모 데이터보다 항상 앞에 둔다 (순위는 실데이터끼리 비교)
+      .sort((a, b) => (b.real - a.real) || SORTS[sort].score(b) - SORTS[sort].score(a) || b.sold - a.sold)
+  }, [shows, q, district, age, sort])
+
+  // 연령 구분 칩: 현재 조건(등급 제외)에서 등급별 영화 수
+  const ageCounts = useMemo(() => {
+    const titles = {}
+    shows?.filter((s) => !district || s.district === district)
+      .forEach((s) => (titles[ratingKey(s.rating)] ||= new Set()).add(s.movie_title))
+    return Object.fromEntries(Object.entries(titles).map(([k, v]) => [k, v.size]))
+  }, [shows, district])
+  const ranked = sort !== 'recommend'
+  const anyReal = movies.some((m) => m.real)
 
   const live = shows?.filter((s) => s.source === 'real').length ?? 0
   const lastSync = shows?.reduce((t, s) => (s.updated_at > t ? s.updated_at : t), '')
@@ -179,9 +217,9 @@ export default function Home() {
           </div>
         </div>
         {region && (
-          <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
-            <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-muted">세부 지역</span>
-            <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label={`${REGIONS[region]} 세부 지역 선택`}>
+          <div className="mt-3 flex items-center gap-2 sm:items-start border-t border-line pt-3">
+            <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-muted sm:pt-1.5">세부 지역</span>
+            <div className="scrollbar-none -mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible" role="group" aria-label={`${REGIONS[region]} 세부 지역 선택`}>
               {[['', `${REGIONS[region]} 전체`, shows?.length], ...districts.map(([d, n]) => [d, d, n])].map(([d, label, n]) => (
                 <button key={d || 'all'} onClick={() => setDistrict(d)} aria-pressed={district === d}
                   className={`chip shrink-0 py-1 ${district === d ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
@@ -194,7 +232,35 @@ export default function Home() {
         )}
       </section>
 
-      <section className="mt-6">
+      <section className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="scrollbar-none -mx-1 flex items-center gap-1.5 overflow-x-auto px-1" role="group" aria-label="연령 구분">
+          <span className="mr-1 shrink-0 text-xs font-semibold text-muted">연령 구분</span>
+          {[['', '전체'], ...Object.keys(RATINGS).map((k) => [k, k])].map(([k, label]) => (
+            <button key={k || 'all'} onClick={() => setAge(k)} aria-pressed={age === k} title={k ? RATINGS[k] : '모든 등급'}
+              className={`chip shrink-0 py-1 ${age === k ? 'border-accent bg-accent-soft text-accent' : 'text-muted hover:text-fg'}`}>
+              {k && <span className={`rounded px-1 text-[10px] font-bold ${ratingTone(k)}`}>{label}</span>}
+              {!k && label}
+              {shows && <span className="opacity-60">{k ? ageCounts[k] || 0 : Object.values(ageCounts).reduce((a, b) => a + b, 0)}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="flex shrink-0 rounded-xl border border-line bg-surface-2 p-1" role="tablist" aria-label="정렬 기준">
+          {Object.entries(SORTS).map(([k, v]) => (
+            <button key={k} role="tab" aria-selected={sort === k} onClick={() => setSort(k)}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:flex-none ${sort === k ? 'bg-accent text-white shadow' : 'text-muted hover:text-fg'}`}>
+              <FontAwesomeIcon icon={v.icon} />{v.label}
+            </button>
+          ))}
+        </div>
+      </section>
+      {ranked && shows && (
+        <p className="mt-2 text-xs text-muted">
+          <FontAwesomeIcon icon={faCircleInfo} className="mr-1" />{SORTS[sort].hint} · 선택한 날짜 · 지역 · 체인 기준, 수집 시점의 잔여석으로 계산합니다.
+          {anyReal && movies.some((m) => !m.real) && ' 데모 데이터 영화는 순위에서 제외하고 뒤에 표시합니다.'}
+        </p>
+      )}
+
+      <section className="mt-4">
         {error ? (
           <div className="card p-10 text-center">
             <p className="text-sm text-muted">{error}</p>
@@ -207,7 +273,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {movies.map((m) => <MovieCard key={m.title} movie={m} />)}
+            {movies.map((m, i) => <MovieCard key={m.title} movie={m} rank={ranked && (m.real || !anyReal) ? i + 1 : null} />)}
           </div>
         )}
       </section>
